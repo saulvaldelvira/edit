@@ -150,13 +150,17 @@ void editor_cmd(const wchar_t *command){
                 history_undo();
         }
         else if (wcscmp(cmd, L"load") == 0) {
-                size_t need = wcstombs(NULL, args[1], 0) + 1;
-                char *name = malloc(need * sizeof(char));
-                wcstombs(name, args[1], need);
-                editor_log(LOG_INFO, "Load %s", name);
-                if (add_plugin(name) != SUCCESS)
-                        editor_set_status_message(L"Failed to load");
-                free(name);
+                if (!args[1]) {
+                        editor_set_status_message(L"Missing argument for 'load'");
+                } else {
+                        size_t need = wcstombs(NULL, args[1], 0) + 1;
+                        char *name = malloc(need * sizeof(char));
+                        wcstombs(name, args[1], need);
+                        editor_log(LOG_INFO, "Load %s", name);
+                        if (add_plugin(name) != SUCCESS)
+                                editor_set_status_message(L"Failed to load");
+                        free(name);
+                }
         }
         else if (wcscmp(cmd, L"reload") == 0) {
                 reload_plugins();
